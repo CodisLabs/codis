@@ -34,3 +34,21 @@ func TestTimeSize(t *testing.T) {
 	assert.Must(MustParse(" 1.5 ms ") == time.Duration(1.5*float64(time.Millisecond)))
 	assert.Must(MustParse(" 1.5 us ") == time.Duration(1.5*float64(time.Microsecond)))
 }
+
+func TestDurationTextRoundTrip(t *testing.T) {
+	for _, want := range []Duration{
+		Duration(time.Microsecond + time.Nanosecond),
+		Duration(-time.Minute - time.Nanosecond),
+	} {
+		text, err := want.MarshalText()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got Duration
+		if err := got.UnmarshalText(text); err != nil {
+			t.Errorf("UnmarshalText(%q): %v", text, err)
+		} else if got != want {
+			t.Errorf("UnmarshalText(%q) = %v, want %v", text, got.Duration(), want.Duration())
+		}
+	}
+}

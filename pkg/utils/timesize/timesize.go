@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/CodisLabs/codis/pkg/utils/errors"
@@ -73,12 +74,11 @@ var (
 var ErrBadTimeSize = errors.New("invalid timesize")
 
 func Parse(s string) (time.Duration, error) {
-	if !fullRegexp.MatchString(s) {
-		return 0, errors.Trace(ErrBadTimeSize)
-	}
-
 	subs := fullRegexp.FindStringSubmatch(s)
 	if len(subs) != 3 {
+		if d, err := time.ParseDuration(strings.TrimSpace(s)); err == nil {
+			return d, nil
+		}
 		return 0, errors.Trace(ErrBadTimeSize)
 	}
 
